@@ -149,7 +149,7 @@ substitutions:
   has_common_sensor: "false"
 ```
 
-A likely sign of the older board is that the two outlet entries appear swapped and **Filament common outlet** never responds.
+A likely sign of the older board is that the A and B outlet entries appear swapped and **Filament outlet** never responds.
 
 ## Pin map
 

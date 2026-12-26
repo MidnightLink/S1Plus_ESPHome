@@ -205,7 +205,7 @@ binary_sensor:
     filters: [{delayed_on_off: 20ms}]
   - platform: gpio
     id: common_sensor
-    name: "Filament common outlet"
+    name: "Filament outlet"
     web_server: {sorting_group_id: grp_status}
     pin: {number: GPIO15, mode: INPUT_PULLUP, inverted: true}
     filters: [{delayed_on_off: 20ms}]
