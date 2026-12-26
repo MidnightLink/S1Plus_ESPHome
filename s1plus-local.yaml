@@ -2,9 +2,10 @@
 # Only this file goes into Home Assistant. The control logic
 # (components/s1plus) is pulled from GitHub at build time.
 #
-# BEFORE FLASHING, back up the stock firmware and your calibration:
-#   esptool.py --chip esp32s3 get_security_info
-#   esptool.py --chip esp32s3 read_flash 0 ALL s1plus_full_backup.bin
+# WARNING: DO NOT FLASH THIS TO A STOCK S1 PLUS. Its ESP32-S3 has Secure Boot
+# enabled, so this firmware will not run, and writing it can brick the unit.
+# The stock flash cannot be backed up either (Secure Download Mode).
+# Use only with a blank replacement ESP32-S3 or your own controller board.
 #
 # "Feeding enabled" is OFF on first boot. Follow the bring-up order before
 # turning it on: check driver versions, check the five filament sensors,
