@@ -280,7 +280,7 @@ switch:
 button:
   - platform: template
     id: clear_fault
-    name: "Clear errors"
+    name: "Clear jam faults"
     web_server: {sorting_group_id: grp_control, sorting_weight: 3}
     on_press:
       - lambda: |-

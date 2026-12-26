@@ -123,9 +123,9 @@ Open `http://s1plus-local.local` (or the S1's IP address) and log in as `admin` 
 | White | Needs calibration |
 | Blinking red | Jam error |
 
-**Jam error** means the lever stayed slack for 125 seconds. Fix the cause, then press **Clear errors** or hold the S1's button for 1 to 10 seconds.
+**Jam error** means the lever stayed slack for 125 seconds. Fix the cause, then press **Clear jam faults** or hold the S1's button for 1 to 10 seconds.
 
-**Driver fault** means a motor driver reported a short circuit and still did after three restarts within a minute. Unplug the S1 and check that motor and its wiring, then power it up again. **Clear errors** also resets the fault.
+**Driver fault** means a motor driver reported a short circuit and still did after three restarts within a minute. Unplug the S1 and check that motor and its wiring, then power it up again. **Clear jam faults** also resets the fault.
 
 ### Startup check
 
