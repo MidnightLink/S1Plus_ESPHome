@@ -25,7 +25,7 @@ This is an unofficial project, reverse engineered from the stock hardware and fi
 
 ## Options
 
-Every stock S1 Plus checked so far has ESP32 Secure Boot enabled from the factory (see the warning above) — expect yours to be locked too. That isn't something this project can turn off or work around — it's enforced in the chip's own eFuses, independent of the stock firmware. Your options are:
+Every stock S1 Plus checked so far has ESP32 Secure Boot enabled from the factory — expect yours to be locked too. That isn't something this project can turn off or work around — it's enforced in the chip's own eFuses, independent of the stock firmware. Your *only* options are:
 
 1. **Replace the ESP32-S3 module with a blank, unlocked one.** The pin map in this repo should still apply, since it was traced from the stock firmware's GPIO use, not from the specific chip. This needs hot-air rework skill to remove and resolder the module. Keeping the original module removed but intact gives you a way back to stock. See [Replacing the ESP32-S3 module](#replacing-the-esp32-s3-module) below.
 
