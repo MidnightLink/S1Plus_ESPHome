@@ -2,10 +2,10 @@
 
 Replacement firmware for the InfinityFlow S1 Plus automatic filament loader. It runs entirely on your network: Home Assistant plus a web page served by the S1 itself, with no cloud connection.
 
-This is an unofficial project, reverse engineered from the stock firmware. It is not affiliated with or supported by InfinityFlow.
+This is an unofficial project, reverse engineered from the stock hardware and firmware. It is not affiliated with or supported by InfinityFlow.
 
 > [!CAUTION]
-> **Do not flash this to a stock S1 Plus. It will not run, and it can brick the unit.** The stock board has ESP32 Secure Boot enabled — confirmed with `esptool get-security-info` on a real unit, which reported `Secure Boot: Enabled` with both spare key slots revoked. The chip only starts a bootloader signed with the maker's key, no matter how it is flashed (USB, ESPHome's Install button, or wired directly to the programming pins), so writing this firmware replaces that bootloader and the unit will not boot. Secure Download Mode also blocks reading the flash, so there is no way to back up or inspect the stock firmware on a locked unit. This project only works on a board whose ESP32-S3 has been replaced with a blank one, or on your own separate controller board; see [Options for a locked board](#options-for-a-locked-board).
+> **Do not flash this to a stock S1 Plus. It will not run, and it can brick the unit.** The stock board has ESP32 Secure Boot enabled — confirmed with `esptool get-security-info` on a real unit, which reported `Secure Boot: Enabled` with both spare key slots revoked. The chip only starts a bootloader signed with the maker's key, no matter how it is flashed (USB, ESPHome's Install button, or wired directly to the programming pins), so writing this firmware replaces that bootloader and the unit will not boot. Secure Download Mode also blocks reading the flash, so there is no way to back up or inspect the stock firmware. This project only works on a board whose ESP32-S3 has been replaced with a blank one; see [Options](#options).
 
 > [!IMPORTANT]
 > **This code was made with help from Claude**, Anthropic's AI assistant. Claude helped reverse engineer the stock firmware and wrote the replacement code and this documentation. Review it before you rely on it.
@@ -23,9 +23,9 @@ This is an unofficial project, reverse engineered from the stock firmware. It is
 - Works out which filament is already in the extruder
 - Keeps feeding if Home Assistant or Wi-Fi drops
 
-## Options for a locked board
+## Options
 
-Every stock S1 Plus checked so far has ESP32 Secure Boot enabled from the factory (see the warning above). That isn't something this project can turn off or work around — it's enforced in the chip's own eFuses, independent of the stock firmware. If your unit is locked, the only options are:
+Every stock S1 Plus checked so far has ESP32 Secure Boot enabled from the factory (see the warning above) — expect yours to be locked too. That isn't something this project can turn off or work around — it's enforced in the chip's own eFuses, independent of the stock firmware. Your options are:
 
 1. **Replace the ESP32-S3 module with a blank, unlocked one.** The pin map in this repo should still apply, since it was traced from the stock firmware's GPIO use, not from the specific chip. This needs hot-air rework skill to remove and resolder the module. Keeping the original module removed but intact gives you a way back to stock. See [Replacing the ESP32-S3 module](#replacing-the-esp32-s3-module) below.
 
