@@ -10,9 +10,6 @@ This is an unofficial project, reverse engineered from the stock hardware and fi
 > [!CAUTION]
 > **Do not flash this to a stock S1 Plus. It will not run, and it can brick the unit.** The stock board has ESP32 Secure Boot enabled — confirmed with `esptool get-security-info` on a real unit, which reported `Secure Boot: Enabled` with both spare key slots revoked. The chip only starts a bootloader signed with the maker's key, no matter how it is flashed (USB, ESPHome's Install button, or wired directly to the programming pins), so writing this firmware replaces that bootloader and the unit will not boot. Secure Download Mode also blocks reading the flash, so there is no way to back up or inspect the stock firmware.
 
-> [!IMPORTANT]
-> **This code was made with help from Claude**, Anthropic's AI assistant. Claude helped reverse engineer the stock firmware and wrote the replacement code and this documentation. Review it before you rely on it.
-
 > [!WARNING]
 > **Not yet verified on hardware.** The configuration compiles with ESPHome 2026.12.2 and the control logic was checked in a PC simulation. Pins and behaviour come from reading the stock firmware. Flashing is at your own risk and may void your warranty. Follow the [first-run checks](#3-first-run-checks) before feeding filament into a printer.
 
@@ -182,3 +179,8 @@ Each build downloads the latest control logic from `main`. The YAML in Home Assi
 | `s1plus-local.yaml` | ESPHome device configuration |
 | `components/s1plus/` | Control logic, loaded as an external component |
 | `secrets.yaml.example` | Template for your secrets |
+
+
+
+> **This code was made with help from Claude**, Anthropic's AI assistant. Claude helped reverse engineer the stock firmware and wrote the replacement code and this documentation. Review it before you rely on it.
+
