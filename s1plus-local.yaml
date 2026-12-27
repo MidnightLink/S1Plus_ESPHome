@@ -69,6 +69,7 @@ ota:
 
 wifi:
   reboot_timeout: 0s      # keep feeding if Wi-Fi drops
+  power_save_mode: none   # mains powered: no Wi-Fi power saving, keeps the web page and Home Assistant responsive
   ssid: !secret wifi_ssid
   password: !secret wifi_password
   ap:
@@ -291,7 +292,18 @@ button:
     name: "Re-read motor drivers"
     web_server: {sorting_group_id: grp_diag}
     on_press:
-      - script.execute: tmc_setup
+      # Setting the drivers up again pauses both motors, so only do it while they
+      # are already stopped. Pressing it mid-feed must not interrupt anything.
+      - if:
+          condition:
+            lambda: 'return !id(feeding).state || id(calibrating).state;'
+          then:
+            - script.execute: tmc_setup
+          else:
+            - logger.log:
+                level: WARN
+                tag: s1
+                format: "Turn off Feeding enabled first, then re-read the motor drivers"
 
 number:
   - platform: template
@@ -357,6 +369,11 @@ script:
           id(ver_a).publish_state(version(id(uart_a)));
           id(ver_b).publish_state(version(id(uart_b)));
           ESP_LOGI("s1", "Driver versions A=%.0f B=%.0f", id(ver_a).state, id(ver_b).state);
+          // A driver that doesn't answer is never run (its channel stays off)
+          s1::ch_a.no_driver = id(ver_a).state == 0;
+          s1::ch_b.no_driver = id(ver_b).state == 0;
+          if (s1::ch_a.no_driver) ESP_LOGE("s1", "Driver A is not answering. Check its wiring. Channel A stays off.");
+          if (s1::ch_b.no_driver) ESP_LOGE("s1", "Driver B is not answering. Check its wiring. Channel B stays off.");
           id(drivers_ready) = true;
 
 # ---- Control loop ------------------------------------------------------------
@@ -370,13 +387,15 @@ interval:
           const bool cal = id(calibrating).state;
 
           a.raw = id(hall_a).state;  b.raw = id(hall_b).state;
-          if (std::isnan(a.raw) || std::isnan(b.raw)) return;
+          // If a lever reading fails, hold both motors still. Don't skip the rest of
+          // this loop, which would leave them stepping at the last speed.
+          const bool sensors_ok = !(std::isnan(a.raw) || std::isnan(b.raw));
           a.inlet = id(inlet_a).state;    b.inlet = id(inlet_b).state;
           a.outlet = id(outlet_a).state;  b.outlet = id(outlet_b).state;
           a.hall_min = id(min_a).state;   a.hall_max = id(max_a).state;
           b.hall_min = id(min_b).state;   b.hall_max = id(max_b).state;
 
-          if (cal) {
+          if (cal && sensors_ok) {
             int xa = s1::fold(a.raw), xb = s1::fold(b.raw);
             id(cal_min_a) = std::min(id(cal_min_a), xa);
             id(cal_max_a) = std::max(id(cal_max_a), xa);
@@ -399,8 +418,8 @@ interval:
           const bool enabled = id(feeding).state && id(drivers_ready) && !cal;
 
           // Extruder check: at power-up, and whenever feeding is switched on
-          if (enabled && !was_enabled && !a.active && !b.active &&
-              b.calibrated() && !b.driver_fault) {
+          if (sensors_ok && enabled && !was_enabled && !a.active && !b.active &&
+              b.calibrated() && !b.driver_fault && !b.no_driver) {
             auto pick = s1::start_pick(a, b, id(common_sensor).state, ${has_common_sensor});
             if (pick == s1::PICK_PROBE_B) {
               // Push B for 500 steps. If its lever backs up, B is in the extruder;
@@ -435,10 +454,15 @@ interval:
             }
             if (pick == s1::PICK_B) s1::activate(b);
           }
-          was_enabled = enabled;
+          if (sensors_ok) was_enabled = enabled;   // retry the check after a failed reading
 
-          s1::tick(a, b, id(common_sensor).state, ${has_common_sensor}, enabled,
-                   id(force_level).state / 100.0f, now);
+          if (sensors_ok) {
+            s1::tick(a, b, id(common_sensor).state, ${has_common_sensor}, enabled,
+                     id(force_level).state / 100.0f, now);
+          } else {
+            s1::stop_motor(a);
+            s1::stop_motor(b);
+          }
 
           static bool was_on[2] = {false, false};
           static float last_hz[2] = {0, 0};
@@ -506,7 +530,8 @@ interval:
                 }
               }
             }
-            if (poll && !wrote && id(drivers_ready) && !ch[i]->recovering && !ch[i]->driver_fault)
+            if (poll && !wrote && id(drivers_ready) && !ch[i]->recovering &&
+                !ch[i]->driver_fault && !ch[i]->no_driver)
               query(i, s1::REG_GSTAT);
             float hz = ch[i]->driver_on ? ch[i]->step_hz : 0;
             if (hz == 0) {

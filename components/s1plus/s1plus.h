@@ -91,6 +91,7 @@ struct Channel {
   bool pushed_back = false, hold_pending = false;
   // driver protection
   bool recovering = false, driver_fault = false;
+  bool no_driver = false;   // the driver never answered at setup: keep this channel off
   int short_count = 0;
   uint32_t short_t0 = 0, recover_t0 = 0;
   // outputs
@@ -280,32 +281,41 @@ inline bool recovery_due(Channel &c, uint32_t now) {
   return true;
 }
 
+// Stop one channel and forget what it was doing
+inline void disable_channel(Channel &c) {
+  stop_motor(c);
+  c.driver_on = c.loading = c.active = false;
+  c.state = ENTRY; c.filt = 0;
+  reset_follow(c);
+  if (!c.inlet) c.loaded = false;
+}
+
 // Call every ~10 ms. enabled=false stops both motors.
 inline void tick(Channel &a, Channel &b, bool common, bool has_common,
                  bool enabled, float force, uint32_t now) {
   Channel *ch[2] = {&a, &b};
   if (!enabled) {
-    for (auto *c : ch) {
-      stop_motor(*c);
-      c->driver_on = c->loading = c->active = false;
-      c->state = ENTRY; c->filt = 0;
-      reset_follow(*c);
-      if (!c->inlet) c->loaded = false;
-    }
+    for (auto *c : ch) disable_channel(*c);
     return;
   }
+  // A channel whose driver doesn't answer stays off. It also must not become
+  // the active channel, because only one channel may drive the shared output.
+  for (auto *c : ch) if (c->no_driver) disable_channel(*c);
   for (auto *c : ch) {
+    if (c->no_driver) continue;
     if (c->calibrated()) run_load(*c, now);
     else { stop_motor(*c); c->loading = c->active = false; }
   }
   // Only one channel may drive the shared output at a time
   for (auto *c : ch) {
     if (a.active || b.active) break;
+    if (c->no_driver) continue;
     if (c->loaded && ((c->inlet && !a.outlet && !b.outlet) || c->outlet)) {
       activate(*c);
     }
   }
   for (auto *c : ch) {
+    if (c->no_driver) continue;
     if (c->active) run_active(*c, common, has_common, force, now);
     c->driver_on = c->loading || (c->active && c->state != WAIT_CLEAR && c->state != FAULT);
     if (c->recovering || c->driver_fault) { c->driver_on = false; stop_motor(*c); }
@@ -323,6 +333,7 @@ inline void clear_fault(Channel &c) {
 }
 
 inline const char *status_for(const Channel &c, bool enabled) {
+  if (c.no_driver) return "Driver not responding";
   if (!c.calibrated()) return "Needs calibration";
   if (c.driver_fault) return "Driver fault";
   if (c.state == FAULT) return "Jam error";
@@ -344,6 +355,7 @@ inline Channel ch_a, ch_b;
 // Stock LED meanings
 inline Color color_for(const Channel &c, bool calibrating, uint32_t now) {
   if (calibrating) return c.calibrated() ? GREEN : WHITE;
+  if (c.no_driver) return (now / 500) % 2 ? OFF : RED;
   if (!c.calibrated()) return WHITE;
   if (c.driver_fault || c.state == FAULT) return (now / 500) % 2 ? OFF : RED;
   if (c.sleeping) return BLUE;

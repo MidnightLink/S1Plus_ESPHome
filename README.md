@@ -82,7 +82,7 @@ If the S1 can't join your Wi-Fi, it starts a hotspot called **S1Plus Setup**. Co
 
 **Feeding enabled** is off on first boot. Do these in order.
 
-1. **Motor drivers.** Under Diagnostics, both driver versions should read `33` (TMC2209) or `32` (TMC2208). `0` means the driver isn't replying: stop here.
+1. **Motor drivers.** Under Diagnostics, both driver versions should read `33` (TMC2209) or `32` (TMC2208). `0` means the driver isn't replying: stop here. That channel's Status shows **Driver not responding**, its LED blinks red and its motor will not run. Check the wiring, then turn **Feeding enabled** off and press **Re-read motor drivers**.
 2. **Filament switches.** Trigger each one by hand and check that the matching entry under Status changes. See [Board revisions](#board-revisions) if the outlets don't match.
 3. **Calibration.** Follow [Calibration](#calibration).
 4. **Motors.** With the output tubes disconnected, turn on **Feeding enabled** and insert filament into one inlet. The motor should pull it forward for 2 seconds. Then check the other channel.
@@ -118,11 +118,13 @@ Open `http://s1plus-local.local` (or the S1's IP address) and log in as `admin` 
 | Green | Active |
 | Blue | Sleeping (after about 10 seconds idle) |
 | White | Needs calibration |
-| Blinking red | Jam error |
+| Blinking red | Jam error, driver fault or driver not responding |
 
 **Jam error** means the lever stayed slack for 125 seconds. Fix the cause, then press **Clear jam faults** or hold the S1's button for 1 to 10 seconds.
 
 **Driver fault** means a motor driver reported a short circuit and still did after three restarts within a minute. Unplug the S1 and check that motor and its wiring, then power it up again. **Clear jam faults** also resets the fault.
+
+**Driver not responding** means a motor driver didn't answer at power-up, so that channel stays off and the other one keeps working. Check its wiring, then turn **Feeding enabled** off and press **Re-read motor drivers**. The button only works while feeding is off, because setting the drivers up again pauses both motors.
 
 ### Startup check
 
