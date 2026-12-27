@@ -5,13 +5,13 @@ Replacement firmware for the InfinityFlow S1 Plus automatic filament loader. It 
 This is an unofficial project, reverse engineered from the stock firmware. It is not affiliated with or supported by InfinityFlow.
 
 > [!CAUTION]
-> **Do not flash this to a stock S1 Plus. It will not run, and it can brick the unit.** The stock board has ESP32 Secure Boot enabled — confirmed with `esptool get-security-info` on a real unit, which reported `Secure Boot: Enabled` with both spare key slots revoked. The chip only starts a bootloader signed with the maker's key, no matter how it is flashed (USB, ESPHome's Install button, or wired directly to the programming pins), so writing this firmware replaces that bootloader and the unit will not boot. Secure Download Mode also blocks reading the flash, so stock firmware and calibration **cannot be backed up either**. This project only works on a board whose ESP32-S3 has been replaced with a blank one, or on your own separate controller board; see [Options for a locked board](#options-for-a-locked-board). The backup, factory calibration and restore steps below do not work on a stock chip.
+> **Do not flash this to a stock S1 Plus. It will not run, and it can brick the unit.** The stock board has ESP32 Secure Boot enabled — confirmed with `esptool get-security-info` on a real unit, which reported `Secure Boot: Enabled` with both spare key slots revoked. The chip only starts a bootloader signed with the maker's key, no matter how it is flashed (USB, ESPHome's Install button, or wired directly to the programming pins), so writing this firmware replaces that bootloader and the unit will not boot. Secure Download Mode also blocks reading the flash, so there is no way to back up or inspect the stock firmware on a locked unit. This project only works on a board whose ESP32-S3 has been replaced with a blank one, or on your own separate controller board; see [Options for a locked board](#options-for-a-locked-board).
 
 > [!IMPORTANT]
 > **This code was made with help from Claude**, Anthropic's AI assistant. Claude helped reverse engineer the stock firmware and wrote the replacement code and this documentation. Review it before you rely on it.
 
 > [!WARNING]
-> **Not yet verified on hardware.** The configuration compiles with ESPHome 2026.12.2 and the control logic was checked in a PC simulation. Pins and behaviour come from reading the stock firmware. Flashing is at your own risk and may void your warranty. Follow the [first-run checks](#4-first-run-checks) before feeding filament into a printer.
+> **Not yet verified on hardware.** The configuration compiles with ESPHome 2026.12.2 and the control logic was checked in a PC simulation. Pins and behaviour come from reading the stock firmware. Flashing is at your own risk and may void your warranty. Follow the [first-run checks](#3-first-run-checks) before feeding filament into a printer.
 
 ## Features
 
@@ -52,28 +52,10 @@ Before you start:
 
 - Home Assistant with ESPHome Device Builder, up to date
 - A 2.4 GHz Wi-Fi network
-- A computer with Python and a USB data cable, for the backup and first flash
+- A computer with Python and a USB data cable, for the first flash
 - Chrome or Edge, for [web.esphome.io](https://web.esphome.io)
 
-## 1. Back up the stock firmware
-
-Do this before anything else. The backup is your only way back to stock, and it holds your factory calibration.
-
-Connect the S1 to your computer by USB and replace `COM3` with your port (`/dev/ttyACM0` or similar on Linux and macOS):
-
-```sh
-pip install esptool
-esptool --chip esp32s3 --port COM3 get-security-info
-esptool --chip esp32s3 --port COM3 read-flash 0 ALL s1plus_full_backup.bin
-```
-
-**Stop if the first command shows Secure Boot or Flash Encryption enabled.**
-
-Keep the backup private. It contains your Wi-Fi details and the device's certificate and key, so never commit it to this repository.
-
-If your computer doesn't detect the S1, don't wire anything to the board until you have identified its programming pins. How to reach the USB port and enter download mode on this board hasn't been documented yet.
-
-## 2. Add it to ESPHome
+## 1. Add it to ESPHome
 
 1. In ESPHome Device Builder, create a device and replace its YAML with [`s1plus-local.yaml`](s1plus-local.yaml). You don't need to copy the `.h` file: ESPHome downloads it from this repository when it builds.
 2. Open **Secrets** and add these entries. [`secrets.yaml.example`](secrets.yaml.example) has the same list.
@@ -89,7 +71,7 @@ If your computer doesn't detect the S1, don't wire anything to the board until y
 
 3. Choose **Validate**.
 
-## 3. Flash
+## 2. Flash
 
 1. Choose **Install → Manual download** and pick the factory format. The first build can take several minutes.
 2. Open [web.esphome.io](https://web.esphome.io), connect to the S1 and install the downloaded file.
@@ -99,7 +81,7 @@ Later updates can use **Install → Wirelessly**.
 
 If the S1 can't join your Wi-Fi, it starts a hotspot called **S1Plus Setup**. Connect to it and open `http://192.168.4.1` to enter your network details.
 
-## 4. First-run checks
+## 3. First-run checks
 
 **Feeding enabled** is off on first boot. Do these in order.
 
@@ -125,16 +107,6 @@ If a motor runs backwards, invert its direction pin in the YAML and install agai
 3. Turn **Calibration mode** off. The four Hall min/max values are saved.
 
 A channel does nothing until its lever is calibrated.
-
-### Reuse your factory calibration
-
-The stock firmware has no built-in calibration values. Each unit's values are saved in its own flash, so they are in [your backup](#1-back-up-the-stock-firmware). To read them, download [`tools/read_calibration.py`](tools/read_calibration.py) and run it on your computer:
-
-```sh
-python read_calibration.py s1plus_full_backup.bin
-```
-
-It prints the four Hall values and your preload force, and nothing else from the backup. Type them into the matching fields on the web page instead of using Calibration mode.
 
 ## Daily use
 
@@ -204,17 +176,10 @@ Shared: GPIO15 is the common outlet switch and board detect, and GPIO8 is the bu
 
 Each build downloads the latest control logic from `main`. The YAML in Home Assistant does **not** update itself: when [`s1plus-local.yaml`](s1plus-local.yaml) changes here, copy it in again and keep your own edits.
 
-## Going back to stock
-
-```sh
-esptool --chip esp32s3 --port COM3 write-flash 0 s1plus_full_backup.bin
-```
-
 ## Repository layout
 
 | Path | Contents |
 |---|---|
 | `s1plus-local.yaml` | ESPHome device configuration |
 | `components/s1plus/` | Control logic, loaded as an external component |
-| `tools/read_calibration.py` | Reads your stock calibration from a flash backup |
 | `secrets.yaml.example` | Template for your secrets |
