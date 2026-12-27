@@ -25,24 +25,24 @@ This is an unofficial project, reverse engineered from the stock hardware and fi
 
 ## Options
 
-Every stock S1 Plus checked so far has ESP32 Secure Boot enabled from the factory — expect yours to be locked too. That isn't something this project can turn off or work around — it's enforced in the chip's own eFuses, independent of the stock firmware. Your *only* options are:
+Every stock S1 Plus checked so far has ESP32 Secure Boot enabled from the factory — expect yours to be locked too. That isn't something this project can turn off or work around — it's enforced in the chip's own eFuses, independent of the stock firmware. Your **only** options are:
 
 1. **Replace the ESP32-S3 module with a blank, unlocked one.** The pin map in this repo should still apply, since it was traced from the stock firmware's GPIO use, not from the specific chip. This needs hot-air rework skill to remove and resolder the module. Keeping the original module removed but intact gives you a way back to stock. See [Replacing the ESP32-S3 module](#replacing-the-esp32-s3-module) below.
 
-2. **Keep the stock firmware.** No risk, no extra parts, you lose nothing you already have.
+2. **Keep the stock firmware.**
 
 ### Replacing the ESP32-S3 module
 
 Confirmed on a REV1.0 mainboard: the chip is a standard **Espressif ESP32-S3-WROOM-1** module on castellated edge pads, soldered directly to the board — not a bare chip, and not a specialty rework job. A separate USB-to-serial chip on the other side of the board feeds the same USB-C port used for flashing, so after the swap you flash through that same port with no extra wiring.
 
-**Part to buy:** `ESP32-S3-WROOM-1-N8` (8 MB flash, no PSRAM). This matches the `flash_size: 8MB` already set in `s1plus-local.yaml`, and this project's firmware doesn't use PSRAM, so there's no reason to pay for a PSRAM variant (`-N8R2`, `-N8R8`, etc.) even though the stock firmware's build does reference PSRAM support. Available from Mouser, DigiKey, or Amazon/AliExpress listings for the bare module.
+**Part to buy:** `ESP32-S3-WROOM-1-N8` (8 MB flash, no PSRAM). This matches the `flash_size: 8MB` already set in `s1plus-local.yaml`, and as this project's firmware doesn't use PSRAM,  there's no reason to pay for a PSRAM variant (`-N8R2`, `-N8R8`, etc.). Available from Mouser, DigiKey, or Amazon/AliExpress listings for the bare module.
 
 Before you start:
 
 - **The small dot near one corner of the module marks pin 1.** Match that orientation on the new module — there's no mechanical keying otherwise.
 - **Shield neighboring parts** (the tact switch beside the module, any connectors) with kapton tape before using hot air.
 - **Low-melt solder paste, or flux and solder wick on the pads first**, makes lifting the old module and seating the new one much easier than reworking the original solder directly.
-- Keep the original locked module instead of discarding it, as a fallback if anything about the swap doesn't go cleanly.
+- **Keep the original locked module instead of discarding it**, as a fallback if anything about the swap doesn't go cleanly.
 
 ## What you need
 
