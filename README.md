@@ -35,7 +35,8 @@ Every stock S1 Plus checked so far has ESP32 Secure Boot enabled from the factor
 
 Confirmed on a REV1.0 mainboard: the chip is a standard **Espressif ESP32-S3-WROOM-1** module on castellated edge pads, soldered directly to the board — not a bare chip, and not a specialty rework job. A separate USB-to-serial chip on the other side of the board feeds the same USB-C port used for flashing, so after the swap you flash through that same port with no extra wiring.
 
-**Part to buy:** `ESP32-S3-WROOM-1-N8` (8 MB flash, no PSRAM). This matches the `flash_size: 8MB` already set in `s1plus-local.yaml`, and as this project's firmware doesn't use PSRAM,  there's no reason to pay for a PSRAM variant (`-N8R2`, `-N8R8`, etc.). Available from Mouser, DigiKey, or Amazon/AliExpress listings for the bare module.
+**Part to buy:** `ESP32-S3-WROOM-1-N8` (8 MB flash, no PSRAM). As this project's firmware doesn't use PSRAM,  there's no reason to pay extra for a PSRAM variant.
+Available from Mouser, DigiKey, or Amazon/AliExpress listings for the bare module.
 
 Before you start:
 
