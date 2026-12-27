@@ -4,8 +4,11 @@ Replacement firmware for the InfinityFlow S1 Plus automatic filament loader. It 
 
 This is an unofficial project, reverse engineered from the stock hardware and firmware. It is not affiliated with or supported by InfinityFlow.
 
+> [!IMPORTANT]
+> This project only works on a board whose ESP32-S3 has been replaced with a blank one; see [Options](#options).
+
 > [!CAUTION]
-> **Do not flash this to a stock S1 Plus. It will not run, and it can brick the unit.** The stock board has ESP32 Secure Boot enabled — confirmed with `esptool get-security-info` on a real unit, which reported `Secure Boot: Enabled` with both spare key slots revoked. The chip only starts a bootloader signed with the maker's key, no matter how it is flashed (USB, ESPHome's Install button, or wired directly to the programming pins), so writing this firmware replaces that bootloader and the unit will not boot. Secure Download Mode also blocks reading the flash, so there is no way to back up or inspect the stock firmware. This project only works on a board whose ESP32-S3 has been replaced with a blank one; see [Options](#options).
+> **Do not flash this to a stock S1 Plus. It will not run, and it can brick the unit.** The stock board has ESP32 Secure Boot enabled — confirmed with `esptool get-security-info` on a real unit, which reported `Secure Boot: Enabled` with both spare key slots revoked. The chip only starts a bootloader signed with the maker's key, no matter how it is flashed (USB, ESPHome's Install button, or wired directly to the programming pins), so writing this firmware replaces that bootloader and the unit will not boot. Secure Download Mode also blocks reading the flash, so there is no way to back up or inspect the stock firmware.
 
 > [!IMPORTANT]
 > **This code was made with help from Claude**, Anthropic's AI assistant. Claude helped reverse engineer the stock firmware and wrote the replacement code and this documentation. Review it before you rely on it.
