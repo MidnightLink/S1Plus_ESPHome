@@ -33,9 +33,9 @@ Every stock S1 Plus checked so far has ESP32 Secure Boot enabled from the factor
 
 ### Replacing the ESP32-S3 module
 
-Confirmed on a REV1.0 mainboard: the chip is a standard **Espressif ESP32-S3-WROOM-1** module on castellated edge pads, soldered directly to the board — not a bare chip, and not a specialty rework job. A separate USB-to-serial chip on the other side of the board feeds the same USB-C port used for flashing, so after the swap you flash through that same port with no extra wiring.
+Confirmed on a REV1.0 mainboard: the chip is a standard **Espressif ESP32-S3-WROOM-1** module on castellated edge pads, soldered directly to the board — not a bare chip, and not a specialty rework job. No separate USB-to-serial chip is visible on either side of the board, so the USB-C port most likely connects straight to the ESP32-S3's built-in USB. If so, you flash through that same port after the swap with no extra wiring, and the blank module should show up on your computer as an Espressif USB device (ID `303A`).
 
-**Part to buy:** `ESP32-S3-WROOM-1-N8` (8 MB flash, no PSRAM). As this project's firmware doesn't use PSRAM,  there's no reason to pay extra for a PSRAM variant.
+**Part to buy:** `ESP32-S3-WROOM-1-N8` (8 MB flash, no PSRAM). As this project's firmware doesn't use PSRAM, there's no reason to pay extra for a PSRAM variant, though an `-N8R8` works too: it's what the REV1.0 board has (marked `MCN8R8`).
 Available from Mouser, DigiKey, or Amazon/AliExpress listings for the bare module.
 
 Before you start:
