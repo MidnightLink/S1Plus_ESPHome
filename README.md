@@ -25,9 +25,14 @@ This is an unofficial project, reverse engineered from the stock hardware and fi
 
 ## Chip Information and Options
 
-Every stock S1 Plus checked so far has ESP32 Secure Boot enabled from the factory — expect yours to be locked too. That isn't something this project can turn off or work around — it's enforced in the chip's own eFuses, independent of the stock firmware. Your **only** option is to replace the ESP32-S3 module with a blank, unlocked one. The pin map in this repo should still apply, since it was traced from the stock firmware's GPIO use, not from the specific chip. This needs hot-air rework skill to remove and resolder the module. Keeping the original module removed but intact gives you a way back to stock. See [Replacing the ESP32-S3 module](#replacing-the-esp32-s3-module) below.
+Every stock S1 Plus checked so far has ESP32 Secure Boot enabled from the factory — expect yours to be locked too. That isn't something this project can turn off or work around — it's enforced in the chip's own eFuses, independent of the stock firmware. Your **only** option is to replace the ESP32-S3 module with a blank, unlocked one. This needs hot-air rework skill to remove and resolder the module.
 
-```esptool v5.7.0
+Keeping the original module removed but intact gives you a way back to stock.
+
+See [Replacing the ESP32-S3 module](#replacing-the-esp32-s3-module) below.
+
+```
+esptool v5.7.0
 Found 1 serial ports...
 Serial port COM3:
 Connecting...
@@ -58,7 +63,8 @@ Flash Encryption: Disabled
 SPI Boot Crypt Count (SPI_BOOT_CRYPT_CNT): 0x0
 JTAG: Permanently Disabled
 
-Hard resetting via RTS pin...```
+Hard resetting via RTS pin...
+```
 ### Replacing the ESP32-S3 module
 
 Confirmed on a REV1.0 mainboard: the chip is a standard **Espressif ESP32-S3-WROOM-1** module on castellated edge pads, soldered directly to the board — not a bare chip, and not a specialty rework job. No separate USB-to-serial chip is visible on either side of the board, so the USB-C port most likely connects straight to the ESP32-S3's built-in USB. If so, you flash through that same port after the swap with no extra wiring, and the blank module should show up on your computer as an Espressif USB device (ID `303A`).
