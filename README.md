@@ -23,9 +23,11 @@ This is an unofficial project, reverse engineered from the stock hardware and fi
 - Works out which filament is already in the extruder
 - Keeps feeding if Home Assistant or Wi-Fi drops
 
-## Chip Information and Options
+## Chip Security Information
 
-Every stock S1 Plus checked so far has ESP32 Secure Boot enabled from the factory — expect yours to be locked too. That isn't something this project can turn off or work around — it's enforced in the chip's own eFuses, independent of the stock firmware. Your **only** option is to replace the ESP32-S3 module with a blank, unlocked one. This needs hot-air rework skill to remove and resolder the module.
+Every stock S1 Plus checked so far has ESP32 Secure Boot enabled from the factory — expect yours to be locked too. That isn't something this project can turn off or work around — it's enforced in the chip's own eFuses, independent of the stock firmware.
+
+**Your only option is to replace the ESP32-S3 module with a blank, unlocked one.** This needs hot-air rework skill to remove and resolder the module.
 
 Keeping the original module removed but intact gives you a way back to stock.
 
