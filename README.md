@@ -5,7 +5,7 @@ Replacement firmware for the InfinityFlow S1 Plus automatic filament loader. It 
 This is an unofficial project, reverse engineered from the stock hardware and firmware. It is not affiliated with or supported by InfinityFlow.
 
 > [!IMPORTANT]
-> This project only works on a board whose ESP32-S3 has been replaced with a blank one; see [Options](#options).
+> This project **only** works on a board whose ESP32-S3 has been replaced with a blank one due to the ESP32 Chip having Secure Boot enabled directly from the factory.
 
 > [!CAUTION]
 > **Do not flash this to a stock S1 Plus. It will not run, and it can brick the unit.** The stock board has ESP32 Secure Boot enabled — confirmed with `esptool get-security-info` on a real unit, which reported `Secure Boot: Enabled` with both spare key slots revoked. The chip only starts a bootloader signed with the maker's key, no matter how it is flashed (USB, ESPHome's Install button, or wired directly to the programming pins), so writing this firmware replaces that bootloader and the unit will not boot. Secure Download Mode also blocks reading the flash, so there is no way to back up or inspect the stock firmware.
@@ -29,18 +29,9 @@ Every stock S1 Plus checked so far has ESP32 Secure Boot enabled from the factor
 
 **Your only option is to replace the ESP32-S3 module with a blank, unlocked one.** This needs hot-air rework skill to remove and resolder the module.
 
-Keeping the original module removed but intact gives you a way back to stock.
-
-See [Replacing the ESP32-S3 module](#replacing-the-esp32-s3-module) below.
-
 ```
 esptool v5.7.0
-Found 1 serial ports...
-Serial port COM3:
-Connecting...
-Connected to ESP32-S3 on COM3:
 Chip type:          ESP32-S3 in Secure Download Mode
-
 
 Security Information:
 =====================
@@ -64,14 +55,12 @@ Secure Boot Key Revocation Status:
 Flash Encryption: Disabled
 SPI Boot Crypt Count (SPI_BOOT_CRYPT_CNT): 0x0
 JTAG: Permanently Disabled
-
-Hard resetting via RTS pin...
 ```
 ### Replacing the ESP32-S3 module
 
-Confirmed on a REV10 mainboard: the chip is a standard **Espressif ESP32-S3-WROOM-1** module on castellated edge pads, soldered directly to the board — not a bare chip, and not a specialty rework job. No separate USB-to-serial chip is visible on either side of the board, so the USB-C port most likely connects straight to the ESP32-S3's built-in USB. If so, you flash through that same port after the swap with no extra wiring, and the blank module should show up on your computer as an Espressif USB device (ID `303A`).
+Confirmed on a REV10 mainboard: the chip is a standard **Espressif ESP32-S3-WROOM-1** module on castellated edge pads, soldered directly to the board — not a bare chip, and not a specialty rework job. The USB-C port connects straight to the ESP32-S3's built-in USB.
 
-**Part to buy:** `ESP32-S3-WROOM-1-N8` (8 MB flash, no PSRAM). As this project's firmware doesn't use PSRAM, there's no reason to pay extra for a PSRAM variant, though an `-N8R8` works too: it's what the REV1.0 board has (marked `MCN8R8`).
+**Part to buy:** `ESP32-S3-WROOM-1-N8` (8 MB flash, no PSRAM). As this project's firmware doesn't use PSRAM, there's no reason to pay extra for a PSRAM variant, though an `-N8R8` works too: it's what the REV10 board has (marked `MCN8R8`).
 Available from Mouser, DigiKey, or Amazon/AliExpress listings for the bare module.
 
 Before you start:
