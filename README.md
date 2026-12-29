@@ -67,7 +67,7 @@ Hard resetting via RTS pin...
 ```
 ### Replacing the ESP32-S3 module
 
-Confirmed on a REV1.0 mainboard: the chip is a standard **Espressif ESP32-S3-WROOM-1** module on castellated edge pads, soldered directly to the board — not a bare chip, and not a specialty rework job. No separate USB-to-serial chip is visible on either side of the board, so the USB-C port most likely connects straight to the ESP32-S3's built-in USB. If so, you flash through that same port after the swap with no extra wiring, and the blank module should show up on your computer as an Espressif USB device (ID `303A`).
+Confirmed on a REV10 mainboard: the chip is a standard **Espressif ESP32-S3-WROOM-1** module on castellated edge pads, soldered directly to the board — not a bare chip, and not a specialty rework job. No separate USB-to-serial chip is visible on either side of the board, so the USB-C port most likely connects straight to the ESP32-S3's built-in USB. If so, you flash through that same port after the swap with no extra wiring, and the blank module should show up on your computer as an Espressif USB device (ID `303A`).
 
 **Part to buy:** `ESP32-S3-WROOM-1-N8` (8 MB flash, no PSRAM). As this project's firmware doesn't use PSRAM, there's no reason to pay extra for a PSRAM variant, though an `-N8R8` works too: it's what the REV1.0 board has (marked `MCN8R8`).
 Available from Mouser, DigiKey, or Amazon/AliExpress listings for the bare module.
@@ -77,6 +77,7 @@ Before you start:
 - **The small dot near one corner of the module marks pin 1.** Match that orientation on the new module — there's no mechanical keying otherwise.
 - **Shield neighboring parts** (the tact switch beside the module, any connectors) with kapton tape before using hot air.
 - **Low-melt solder paste, or flux and solder wick on the pads first**, makes lifting the old module and seating the new one much easier than reworking the original solder directly.
+- **Be careful of the ground in the middle of the ESP chip**
 - **Keep the original locked module instead of discarding it**, as a fallback if anything about the swap doesn't go cleanly.
 
 ## What you need
