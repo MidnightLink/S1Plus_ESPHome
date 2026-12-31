@@ -126,10 +126,12 @@ If a motor runs backwards, invert its direction pin in the YAML and install agai
 ## Calibration
 
 1. Turn on **Calibration mode**. Motors stop and the LEDs turn white.
-2. Move each lever fully both ways until its LED turns green.
+2. Move each channel's **output** lever (not the inlet) fully both ways until its LED turns green.
 3. Turn **Calibration mode** off. The four Hall min/max values are saved.
 
 A channel does nothing until its lever is calibrated.
+
+If the log shows `Lever A travel too small, not saved` (or the same for B) after you turn **Calibration mode** off, that lever's reading changed by less than 600. Watch **Lever A (folded)** and **Lever B (folded)** under Diagnostics while you move it, and make sure you're moving the output lever, not the inlet.
 
 ## Daily use
 
