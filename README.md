@@ -101,6 +101,7 @@ Before you start:
 1. Choose **Install → Manual download** and pick the factory format. The first build can take several minutes.
 2. Open [web.esphome.io](https://web.esphome.io)
 3. Connect the S1 using it's USB C port, hold the button at the bottom (the one that slightly protrudes out of the case when it's attached), and plug in/turn on the power supply
+4. Connect and flash the file using [web.esphome.io](https://web.esphome.io)
 5. In Home Assistant, add the discovered ESPHome device and enter your API key if asked.
 
 Later updates can use **Install → Wirelessly**.
