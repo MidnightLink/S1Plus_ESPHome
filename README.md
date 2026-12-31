@@ -7,14 +7,15 @@ This is an unofficial project, reverse engineered from the stock hardware and fi
 > [!IMPORTANT]
 > This project **only** works on a board whose ESP32-S3 has been replaced with a blank one due to the ESP32 Chip having Secure Boot enabled directly from the factory.
 
-> [!CAUTION]
-> **Do not flash this to a stock S1 Plus. It will not run, and will brick the unit.**  The chip only starts a bootloader signed with the maker's key, no matter how it is flashed (USB, ESPHome's Install button, or wired directly to the programming pins), so writing this firmware replaces that bootloader and the unit will not boot. Secure Download Mode also blocks reading the flash, so there is no way to back up or inspect the stock firmware.
-
 > [!WARNING]
-> **Not yet verified on hardware.** The configuration compiles with ESPHome 2026.12.2 and the control logic was checked in a PC simulation. Pins and behaviour come from reading the stock firmware. Flashing is at your own risk and may void your warranty. Follow the [first-run checks](#3-first-run-checks) before feeding filament into a printer.
+> **Do not flash this to a stock S1 Plus. It will not run, and will brick the unit.**  The chip only starts a bootloader signed with the maker's key, no matter how it is flashed (USB, ESPHome's Install button, or wired directly to the programming pins), so writing this firmware replaces that bootloader and the unit will not boot. Secure Download Mode also blocks reading the flash, so there is no way to back up or inspect the stock firmware.
 
 ## Features
 
+
+- No cloud, hub or app connection
+- Short-circuit recovery follows the driver's datasheet (turn the driver off, clear the flag, turn it on) and gives up after three tries. The stock code polls the drivers at the same rate, but as compiled it rarely acts on a short.
+- The startup check also runs each time you switch feeding on, which stock has no equivalent of
 - Automatic loading and feeding for both channels, with switchover when one runs out
 - Adjustable preload force
 - Web page on the device and native Home Assistant integration, kept in sync
@@ -97,8 +98,9 @@ Before you start:
 ## 2. Flash
 
 1. Choose **Install → Manual download** and pick the factory format. The first build can take several minutes.
-2. Open [web.esphome.io](https://web.esphome.io), connect to the S1 and install the downloaded file.
-3. In Home Assistant, add the discovered ESPHome device and enter your API key if asked.
+2. Open [web.esphome.io](https://web.esphome.io)
+3. Connect the S1 using it's USB C port, hold the button at the bottom (the one that slightly protrudes out of the case when it's attached), and plug in/turn on the power supply
+5. In Home Assistant, add the discovered ESPHome device and enter your API key if asked.
 
 Later updates can use **Install → Wirelessly**.
 
@@ -192,12 +194,7 @@ A likely sign of the older board is that the A and B outlet entries appear swapp
 
 Shared: GPIO15 is the common outlet switch and board detect, and GPIO8 is the button. Switches and button are active low. The motor drivers are TMC22xx stepper drivers at 115200 baud.
 
-## Differences from stock
 
-- No cloud, hub or app connection
-- Short-circuit recovery follows the driver's datasheet (turn the driver off, clear the flag, turn it on) and gives up after three tries. The stock code polls the drivers at the same rate, but as compiled it rarely acts on a short.
-- The startup check also runs each time you switch feeding on, which stock has no equivalent of
-- Loop timing may differ, so following could feel slightly different
 
 ## Updating
 
