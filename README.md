@@ -6,16 +6,16 @@ This is an unofficial project, reverse engineered from the stock hardware and fi
 
 > [!IMPORTANT]
 > This project **only** works on a board whose ESP32-S3 has been replaced with a blank one due to the ESP32 Chip having Secure Boot enabled directly from the factory.
+> A hot air station **IS** required to remove the chip
 
 > [!WARNING]
-> **Do not flash this to a stock S1 Plus. It will not run, and will brick the unit.**  The chip only starts a bootloader signed with the maker's key, no matter how it is flashed (USB, ESPHome's Install button, or wired directly to the programming pins), so writing this firmware replaces that bootloader and the unit will not boot. Secure Download Mode also blocks reading the flash, so there is no way to back up or inspect the stock firmware.
+> **Do not flash this to a stock S1 Plus. It will not run, and will brick the unit.**
+> The chip only starts a bootloader signed with the maker's key, no matter how it is flashed (USB, ESPHome's Install button, or wired directly to the programming pins), so writing this firmware replaces that bootloader and the unit will not boot. Secure Download Mode also blocks reading the flash, so there is no way to back up or inspect the stock firmware.
 
 ## Features
 
-
-- No cloud, hub or app connection
+- Local only - no cloud, hub or app connection
 - Short-circuit recovery follows the driver's datasheet (turn the driver off, clear the flag, turn it on) and gives up after three tries. The stock code polls the drivers at the same rate, but as compiled it rarely acts on a short.
-- The startup check also runs each time you switch feeding on, which stock has no equivalent of
 - Automatic loading and feeding for both channels, with switchover when one runs out
 - Adjustable preload force
 - Web page on the device and native Home Assistant integration, kept in sync
@@ -23,6 +23,7 @@ This is an unofficial project, reverse engineered from the stock hardware and fi
 - Restarts a motor driver after a short circuit
 - Works out which filament is already in the extruder
 - Keeps feeding if Home Assistant or Wi-Fi drops
+- LED status notifications
 
 ## Chip Security Information
 
@@ -108,30 +109,19 @@ If the S1 can't join your Wi-Fi, it starts a hotspot called **S1Plus Setup**. Co
 
 ## 3. First-run checks
 
-**Feeding enabled** is off on first boot. Do these in order.
+**Feeding enabled** is off on first boot. You must check/do these in order to enable functionality: 
 
-1. **Motor drivers.** Under Diagnostics, both driver versions should read `33` (TMC2209) or `32` (TMC2208). `0` means the driver isn't replying: stop here. That channel's Status shows **Driver not responding**, its LED blinks red and its motor will not run. Check the wiring, then turn **Feeding enabled** off and press **Re-read motor drivers**.
+1. **Motor drivers.** Under Diagnostics, both driver versions need to read `33` (TMC2209) or `32` (TMC2208). If you receive a `0`, it means the driver isn't replying. **Stop here if that's the case and check your soldering!!** 
 2. **Filament switches.** Trigger each one by hand and check that the matching entry under Status changes. See [Board revisions](#board-revisions) if the outlets don't match.
 3. **Calibration.** Follow [Calibration](#calibration).
-4. **Motors.** With the output tubes disconnected, turn on **Feeding enabled** and insert filament into one inlet. The motor should pull it forward for 2 seconds. Then check the other channel.
-
-If both inlets already hold filament, motor B may move briefly when you turn feeding on. That is the [startup check](#startup-check).
-
-If a motor runs backwards, invert its direction pin in the YAML and install again:
-
-```yaml
-  - platform: gpio
-    id: dir_a
-    pin: {number: GPIO21, inverted: true}   # for channel B: id dir_b, GPIO11
-```
 
 ## Calibration
 
 1. Turn on **Calibration mode**. Motors stop and the LEDs turn white.
-2. Move each channel's **output** lever (not the inlet) fully both ways until its LED turns green.
-3. Turn **Calibration mode** off. The four Hall min/max values are saved.
+2. Move each channel's **output** levers (not the inlet levers) fully both ways until its LED turns green.
+3. Turn **Calibration mode** off. The four Hall min/max values are now saved.
 
-A channel does nothing until its lever is calibrated.
+*A channel does nothing until its lever is calibrated*
 
 If the log shows `Lever A travel too small, not saved` (or the same for B) after you turn **Calibration mode** off, that lever's reading changed by less than 600. Watch **Lever A (folded)** and **Lever B (folded)** under Diagnostics while you move it, and make sure you're moving the output lever, not the inlet.
 
