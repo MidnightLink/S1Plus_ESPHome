@@ -104,7 +104,7 @@ Before you start:
 4. Connect and flash the file using [web.esphome.io](https://web.esphome.io)
 5. In Home Assistant, add the discovered ESPHome device and enter your API key if asked.
 
-Later updates can use **Install → Wirelessly**.
+Later updates can installed via Home Assistant
 
 If the S1 can't join your Wi-Fi, it starts a hotspot called **S1Plus Setup**. Connect to it and open `http://192.168.4.1` to enter your network details.
 
