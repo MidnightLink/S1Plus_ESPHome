@@ -19,7 +19,7 @@ This is an unofficial project, reverse engineered from the stock hardware and fi
 - Adjustable preload force
 - Web page on the device and native Home Assistant integration, kept in sync
 - Lever calibration and jam detection
-- Status LEDs
+- Easy-to-read [LED statuses](#led-status), also shown in the web page and Home Assistant, with an optional switch to turn the LEDs off
 - Restarts a motor driver after a short circuit, following the driver's datasheet (turn the driver off, clear the flag, turn it on) and giving up after three tries. The stock code polls the drivers at the same rate, but as compiled it rarely acts on a short.
 - Works out which filament is already in the extruder
 - Keeps feeding if Home Assistant or Wi-Fi drops
@@ -111,14 +111,15 @@ If the S1 can't join your Wi-Fi, it starts a hotspot called **S1Plus Setup**. Co
 
 **Feeding enabled** is off on first boot. You must check/do these in order to enable functionality: 
 
-1. **Motor drivers.** Under Diagnostics, both driver versions need to read `33` (TMC2209) or `32` (TMC2208). If you receive a `0`, it means the driver isn't replying. **Stop here if that's the case and check your soldering!!** 
-2. **Filament switches.** Trigger each one by hand and check that the matching entry under Status changes. See [Board revisions](#board-revisions) if the outlets don't match.
-3. **Calibration.** Follow [Calibration](#calibration).
-4. **Feeding.** Turn on **Feeding enabled**. It's remembered across power loss, so this is a one-time step.
+1. **LEDs.** At power-up both LEDs run through red, green, blue and white once. If one stays dark, check its solder joints and the module pad for its data pin: GPIO1 for LED A, GPIO16 for LED B (see the [pin map](#pin-map)).
+2. **Motor drivers.** Under Diagnostics, both driver versions need to read `33` (TMC2209) or `32` (TMC2208). If you receive a `0`, it means the driver isn't replying. **Stop here if that's the case and check your soldering!!** 
+3. **Filament switches.** Trigger each one by hand and check that the matching entry under Status changes. See [Board revisions](#board-revisions) if the outlets don't match.
+4. **Calibration.** Follow [Calibration](#calibration).
+5. **Feeding.** Turn on **Feeding enabled**. It's remembered across power loss, so this is a one-time step.
 
 ## Calibration
 
-1. Turn on **Calibration mode**. Motors stop and the LEDs turn white.
+1. Turn on **Calibration mode**. Motors stop and the LEDs turn white, even if you've switched the LEDs off.
 2. Move each channel's **output** levers (not the inlet levers) fully both ways until its LED turns green.
 3. Turn **Calibration mode** off. The four Hall min/max values are now saved.
 
@@ -132,14 +133,20 @@ Open `http://s1plus-local.local` (or the S1's IP address) and log in as `admin` 
 
 **Preload force** sets where the feeder holds the lever, as a percentage of its calibrated travel. The range is 25–95% and the default is 50%. The stock levels 1–4 were 25, 50, 75 and 95%. Change it in small steps and watch the extruder.
 
+### LED status
+
+Each channel has one status LED. Under **LEDs** on the web page, and in Home Assistant, **LED A** and **LED B** show what each one is doing right now, in words, such as `🔵 Blue (loaded)`. **LEDs enabled** turns both LEDs off, and the setting is remembered across power loss. Nothing blinks while they're off, so use **Status A** and **Status B** to see jams and driver faults.
+
 | LED | Meaning |
 |---|---|
 | Red | Empty |
-| Yellow | Loading or loaded, waiting |
+| Blue | Loading, loaded and waiting, or asleep (idle for about 10 seconds) |
 | Green | Active |
-| Blue | Sleeping (after about 10 seconds idle) |
 | White | Needs calibration |
 | Blinking red | Jam error, driver fault or driver not responding |
+| Red, green, blue, white in turn | Power-up self-test, about 1.5 seconds. Both LEDs do this at every power-up, even when switched off, so an LED that stays dark points to a hardware problem |
+| White, then green | Calibration mode: green once that lever has moved far enough. The LEDs light for this even when switched off |
+| Off | Switched off with **LEDs enabled** |
 
 **Jam error** means the lever stayed slack for 125 seconds. Fix the cause, then press **Clear jam faults** or hold the S1's button for 1 to 10 seconds.
 

@@ -90,6 +90,7 @@ web_server:
   sorting_groups:
     - {id: grp_control, name: "Controls", sorting_weight: 10}
     - {id: grp_status, name: "Status", sorting_weight: 20}
+    - {id: grp_led, name: "LEDs", sorting_weight: 25}
     - {id: grp_cal, name: "Calibration", sorting_weight: 30}
     - {id: grp_diag, name: "Diagnostics", sorting_weight: 40}
 
@@ -179,6 +180,15 @@ text_sensor:
     web_server: {sorting_group_id: grp_status, sorting_weight: 2}
     update_interval: 1s
     lambda: 'return std::string(s1::status_for(s1::ch_b, id(feeding).state));'
+  # What each status LED is showing. Published by the control loop, only when it changes.
+  - platform: template
+    id: led_a_text
+    name: "LED A"
+    web_server: {sorting_group_id: grp_led, sorting_weight: 1}
+  - platform: template
+    id: led_b_text
+    name: "LED B"
+    web_server: {sorting_group_id: grp_led, sorting_weight: 2}
   - platform: uptime
     name: "Uptime"
     web_server: {sorting_group_id: grp_diag}
@@ -257,6 +267,14 @@ switch:
     web_server: {sorting_group_id: grp_control, sorting_weight: 1}
     optimistic: true
     restore_mode: RESTORE_DEFAULT_OFF
+  # Turns both status LEDs off. They still run a short colour test at power-up, and
+  # Calibration mode still lights them.
+  - platform: template
+    id: leds_enabled
+    name: "LEDs enabled"
+    web_server: {sorting_group_id: grp_led, sorting_weight: 3}
+    optimistic: true
+    restore_mode: RESTORE_DEFAULT_ON
   - platform: template
     id: calibrating
     name: "Calibration mode"
@@ -385,6 +403,10 @@ interval:
           auto &b = s1::ch_b;
           const uint32_t now = millis();
           const bool cal = id(calibrating).state;
+          // Time since this loop started, for the LED power-up test
+          static uint32_t t_start = 0;
+          if (t_start == 0) t_start = now;
+          const uint32_t since_boot = now - t_start;
 
           a.raw = id(hall_a).state;  b.raw = id(hall_b).state;
           // If a lever reading fails, hold both motors still. Don't skip the rest of
@@ -470,6 +492,7 @@ interval:
           s1::Channel *ch[2] = {&a, &b};
           esphome::ledc::LEDCOutput *step[2] = {id(step_a), id(step_b)};
           esphome::light::LightState *led[2] = {id(led_a), id(led_b)};
+          esphome::text_sensor::TextSensor *led_txt[2] = {id(led_a_text), id(led_b_text)};
 
           // forward level: A = LOW, B = HIGH
           if (a.forward) id(dir_a).turn_off(); else id(dir_a).turn_on();
@@ -542,21 +565,28 @@ interval:
               last_hz[i] = hz;
             }
 
-            int c = s1::color_for(*ch[i], cal, now);
-            if (cal) {   // green once that lever has enough travel
-              int span = i == 0 ? id(cal_max_a) - id(cal_min_a) : id(cal_max_b) - id(cal_min_b);
-              c = span >= s1::MIN_HALL_SPAN ? s1::GREEN : s1::WHITE;
-            }
+            // What the LED shows and why. In Calibration mode it goes green once
+            // that lever has enough travel.
+            const int span = i == 0 ? id(cal_max_a) - id(cal_min_a)
+                                    : id(cal_max_b) - id(cal_min_b);
+            const s1::LedState st =
+                s1::led_state(*ch[i], cal, span, id(leds_enabled).state, since_boot);
+            const int c = s1::led_color(st, now, since_boot);
             if (c != last_color[i]) {
               last_color[i] = c;
               auto call = led[i]->make_call();
               call.set_state(c != s1::OFF);
               if (c != s1::OFF) {
                 call.set_brightness(150.0f / 255.0f);
-                call.set_rgb(c == s1::RED || c == s1::YELLOW || c == s1::WHITE,
-                             c == s1::GREEN || c == s1::YELLOW || c == s1::WHITE,
+                call.set_rgb(c == s1::RED || c == s1::WHITE,
+                             c == s1::GREEN || c == s1::WHITE,
                              c == s1::BLUE || c == s1::WHITE);
               }
               call.perform();
             }
+            // The web page and Home Assistant text. Published only when it changes,
+            // so a blinking LED doesn't send an update every half second.
+            const char *txt = s1::led_text(st);
+            if (!led_txt[i]->has_state() || led_txt[i]->state != txt)
+              led_txt[i]->publish_state(txt);
           }

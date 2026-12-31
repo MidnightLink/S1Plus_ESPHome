@@ -73,7 +73,7 @@ constexpr uint32_t RUNOUT_STOP_MS = 2000;
 constexpr int MIN_HALL_SPAN = 600;
 
 enum State { ENTRY, RUNNING, RUNOUT, WAIT_CLEAR, FAULT };
-enum Color { OFF, RED, GREEN, BLUE, YELLOW, WHITE };
+enum Color { OFF, RED, GREEN, BLUE, YELLOW, WHITE };  // YELLOW is unused now; it stays so older copies of the YAML still build
 
 struct Channel {
   // inputs
@@ -352,16 +352,98 @@ inline const char *status_for(const Channel &c, bool enabled) {
 // declares globals before it includes this header.
 inline Channel ch_a, ch_b;
 
-// Stock LED meanings
+// ---- Status LEDs -------------------------------------------------------------
+// One decision (LedState) gives the LED colour, the text on the web page and
+// Home Assistant, and what the tests check.
+constexpr uint32_t BOOT_STEP_MS = 350;               // power-up self-test: one colour per step
+constexpr uint32_t BOOT_LED_MS = 4 * BOOT_STEP_MS;   // red, green, blue, white
+
+enum LedState {
+  LED_STARTUP,      // power-up self-test; runs even when the LEDs are switched off
+  LED_DISABLED,     // switched off with "LEDs enabled"
+  LED_CAL_MOVE,     // Calibration mode: this lever hasn't moved far enough yet
+  LED_CAL_OK,       // Calibration mode: enough travel
+  LED_NO_DRIVER,
+  LED_NEEDS_CAL,
+  LED_DRIVER_FAULT,
+  LED_JAM,
+  LED_SLEEPING,
+  LED_ACTIVE,
+  LED_LOADING,
+  LED_LOADED,
+  LED_EMPTY
+};
+
+// live_span: how far this lever has moved since Calibration mode was switched on.
+// Calibration mode lights the LEDs even when they are switched off, because
+// calibrating needs them.
+inline LedState led_state(const Channel &c, bool calibrating, int live_span,
+                          bool leds_on, uint32_t since_boot_ms) {
+  if (since_boot_ms < BOOT_LED_MS) return LED_STARTUP;
+  if (calibrating) return live_span >= MIN_HALL_SPAN ? LED_CAL_OK : LED_CAL_MOVE;
+  if (!leds_on) return LED_DISABLED;
+  if (c.no_driver) return LED_NO_DRIVER;
+  if (!c.calibrated()) return LED_NEEDS_CAL;
+  if (c.driver_fault) return LED_DRIVER_FAULT;
+  if (c.state == FAULT) return LED_JAM;
+  if (c.sleeping) return LED_SLEEPING;
+  if (c.active) return LED_ACTIVE;
+  if (c.loading) return LED_LOADING;
+  if (c.loaded) return LED_LOADED;
+  return LED_EMPTY;
+}
+
+inline Color led_color(LedState s, uint32_t now, uint32_t since_boot_ms) {
+  switch (s) {
+    case LED_STARTUP:
+      switch ((since_boot_ms / BOOT_STEP_MS) % 4) {
+        case 0: return RED;
+        case 1: return GREEN;
+        case 2: return BLUE;
+        default: return WHITE;
+      }
+    case LED_DISABLED: return OFF;
+    case LED_CAL_MOVE:
+    case LED_NEEDS_CAL: return WHITE;
+    case LED_CAL_OK:
+    case LED_ACTIVE: return GREEN;
+    case LED_NO_DRIVER:
+    case LED_DRIVER_FAULT:
+    case LED_JAM: return (now / 500) % 2 ? OFF : RED;   // blinking
+    case LED_SLEEPING:
+    case LED_LOADING:
+    case LED_LOADED: return BLUE;
+    case LED_EMPTY: return RED;
+  }
+  return OFF;
+}
+
+// Shown on the web page and in Home Assistant: the colour, then the reason. A
+// blinking LED reads "blinking" instead of flipping between red and off.
+inline const char *led_text(LedState s) {
+  switch (s) {
+    case LED_STARTUP: return "Starting up (self-test)";
+    case LED_DISABLED: return "⚫ Off (LEDs switched off)";
+    case LED_CAL_MOVE: return "⚪ White (calibrating)";
+    case LED_CAL_OK: return "🟢 Green (travel OK)";
+    case LED_NO_DRIVER: return "🔴 Red, blinking (driver not responding)";
+    case LED_NEEDS_CAL: return "⚪ White (needs calibration)";
+    case LED_DRIVER_FAULT: return "🔴 Red, blinking (driver fault)";
+    case LED_JAM: return "🔴 Red, blinking (jam error)";
+    case LED_SLEEPING: return "🔵 Blue (asleep)";
+    case LED_ACTIVE: return "🟢 Green (active)";
+    case LED_LOADING: return "🔵 Blue (loading)";
+    case LED_LOADED: return "🔵 Blue (loaded)";
+    case LED_EMPTY: return "🔴 Red (empty)";
+  }
+  return "";
+}
+
+// Older copies of the YAML call this. Same meanings as before, but loaded is blue.
 inline Color color_for(const Channel &c, bool calibrating, uint32_t now) {
-  if (calibrating) return c.calibrated() ? GREEN : WHITE;
-  if (c.no_driver) return (now / 500) % 2 ? OFF : RED;
-  if (!c.calibrated()) return WHITE;
-  if (c.driver_fault || c.state == FAULT) return (now / 500) % 2 ? OFF : RED;
-  if (c.sleeping) return BLUE;
-  if (c.active) return GREEN;
-  if (c.loading || c.loaded) return YELLOW;
-  return RED;
+  return led_color(led_state(c, calibrating, c.calibrated() ? MIN_HALL_SPAN : 0, true,
+                             BOOT_LED_MS),
+                   now, BOOT_LED_MS);
 }
 
 }  // namespace s1
