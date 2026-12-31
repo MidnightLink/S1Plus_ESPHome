@@ -15,15 +15,14 @@ This is an unofficial project, reverse engineered from the stock hardware and fi
 ## Features
 
 - Local only - no cloud, hub or app connection
-- Short-circuit recovery follows the driver's datasheet (turn the driver off, clear the flag, turn it on) and gives up after three tries. The stock code polls the drivers at the same rate, but as compiled it rarely acts on a short.
 - Automatic loading and feeding for both channels, with switchover when one runs out
 - Adjustable preload force
 - Web page on the device and native Home Assistant integration, kept in sync
-- Lever calibration, jam detection and status LEDs
-- Restarts a motor driver after a short circuit
+- Lever calibration and jam detection
+- Status LEDs
+- Restarts a motor driver after a short circuit, following the driver's datasheet (turn the driver off, clear the flag, turn it on) and giving up after three tries. The stock code polls the drivers at the same rate, but as compiled it rarely acts on a short.
 - Works out which filament is already in the extruder
 - Keeps feeding if Home Assistant or Wi-Fi drops
-- LED status notifications
 
 ## Chip Security Information
 
@@ -58,6 +57,7 @@ Flash Encryption: Disabled
 SPI Boot Crypt Count (SPI_BOOT_CRYPT_CNT): 0x0
 JTAG: Permanently Disabled
 ```
+
 ### Replacing the ESP32-S3 module
 
 Confirmed on a REV10 mainboard: the chip is a standard **Espressif ESP32-S3-WROOM-1** module on castellated edge pads, soldered directly to the board — not a bare chip, and not a specialty rework job. The USB-C port connects straight to the ESP32-S3's built-in USB.
@@ -67,7 +67,7 @@ Available from Mouser, DigiKey, or Amazon/AliExpress listings for the bare modul
 
 Before you start:
 
-- **The small dot near one corner of the module marks pin 1.** Match that orientation on the new module — there's no mechanical keying otherwise.
+- **Orient the module by its antenna.** Pin 1 is at the antenna end, the end with the bare meander trace and no metal shield. Don't rely on the small dot printed on the shield: on the stock module it isn't at the pin 1 end. Photograph the old module's orientation before lifting it and fit the new one the same way, as there's no mechanical keying.
 - **Shield neighboring parts** (the tact switch beside the module, any connectors) with kapton tape before using hot air.
 - **Low-melt solder paste, or flux and solder wick on the pads first**, makes lifting the old module and seating the new one much easier than reworking the original solder directly.
 - **Be careful of the ground in the middle of the ESP chip**
@@ -77,8 +77,7 @@ Before you start:
 
 - Home Assistant with ESPHome Device Builder, up to date
 - A 2.4 GHz Wi-Fi network
-- A computer with Python and a USB data cable, for the first flash
-- Chrome or Edge, for [web.esphome.io](https://web.esphome.io)
+- A USB data cable and a computer with Chrome or Edge, for the first flash through [web.esphome.io](https://web.esphome.io)
 
 ## 1. Add it to ESPHome
 
@@ -99,12 +98,12 @@ Before you start:
 ## 2. Flash
 
 1. Choose **Install → Manual download** and pick the factory format. The first build can take several minutes.
-2. Open [web.esphome.io](https://web.esphome.io)
-3. Connect the S1 using it's USB C port, hold the button at the bottom (the one that slightly protrudes out of the case when it's attached), and plug in/turn on the power supply
-4. Connect and flash the file using [web.esphome.io](https://web.esphome.io)
+2. Open [web.esphome.io](https://web.esphome.io).
+3. Connect the S1 using its USB-C port, hold the button at the bottom (the one that slightly protrudes out of the case when it's attached), and plug in/turn on the power supply.
+4. Connect and flash the file using [web.esphome.io](https://web.esphome.io).
 5. In Home Assistant, add the discovered ESPHome device and enter your API key if asked.
 
-Later updates can installed via Home Assistant
+Later updates can be installed via Home Assistant.
 
 If the S1 can't join your Wi-Fi, it starts a hotspot called **S1Plus Setup**. Connect to it and open `http://192.168.4.1` to enter your network details.
 
@@ -115,6 +114,7 @@ If the S1 can't join your Wi-Fi, it starts a hotspot called **S1Plus Setup**. Co
 1. **Motor drivers.** Under Diagnostics, both driver versions need to read `33` (TMC2209) or `32` (TMC2208). If you receive a `0`, it means the driver isn't replying. **Stop here if that's the case and check your soldering!!** 
 2. **Filament switches.** Trigger each one by hand and check that the matching entry under Status changes. See [Board revisions](#board-revisions) if the outlets don't match.
 3. **Calibration.** Follow [Calibration](#calibration).
+4. **Feeding.** Turn on **Feeding enabled**. It's remembered across power loss, so this is a one-time step.
 
 ## Calibration
 
@@ -185,8 +185,6 @@ A likely sign of the older board is that the A and B outlet entries appear swapp
 
 Shared: GPIO15 is the common outlet switch and board detect, and GPIO8 is the button. Switches and button are active low. The motor drivers are TMC22xx stepper drivers at 115200 baud.
 
-
-
 ## Updating
 
 Each build downloads the latest control logic from `main`. The YAML in Home Assistant does **not** update itself: when [`s1plus-local.yaml`](s1plus-local.yaml) changes here, copy it in again and keep your own edits.
@@ -198,8 +196,6 @@ Each build downloads the latest control logic from `main`. The YAML in Home Assi
 | `s1plus-local.yaml` | ESPHome device configuration |
 | `components/s1plus/` | Control logic, loaded as an external component |
 | `secrets.yaml.example` | Template for your secrets |
-
-
 
 > **This code was made with help from Claude**, Anthropic's AI assistant. Claude helped reverse engineer the stock firmware and wrote the replacement code and this documentation. Review it before you rely on it.
 
